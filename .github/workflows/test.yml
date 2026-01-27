@@ -1,0 +1,72 @@
+name: Code tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+
+env:
+  FORCE_COLOR: 1
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Tests and checks
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          # Point to a named LTS release: https://nodejs.org/en/about/previous-releases
+          node-version: "lts/Jod"
+          cache: yarn
+
+      - name: Setup yarn
+        run: |
+          npm --global install corepack
+          corepack enable
+
+      - name: Restore node modules cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            .yarn/cache
+            ~/.cache/yarn
+            **/node_modules
+          key: ${{ runner.os }}-cache-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cache-
+
+      # This gets proxied using the Mooreslab root package.json, to the Microsoft package.json
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Typescript check
+        id: typecheck
+        continue-on-error: true
+        run: yarn workspaces foreach -A -p run typecheck
+
+      - name: Check if any of the previous steps failed
+        shell: bash
+        if: ${{ always() }}
+        run: |
+          has_failed=false
+
+          if [[ "${{ steps.typecheck.outcome }}" != "success" ]]; then
+            echo -e "\033[0;31m✖ typescript: failed\033[0m"
+            has_failed=true
+          else
+            echo -e "\033[0;32m✔ typescript: success\033[0m"
+          fi
+
+          if [[ "$has_failed" == "true" ]]; then
+            echo "One or more steps failed, exiting with code 1"
+            exit 1
+          fi
