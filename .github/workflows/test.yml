@@ -51,7 +51,7 @@ jobs:
       - name: Lint
         id: lint
         continue-on-error: true
-        run: yarn eslint frontend bifrost electron .github/scripts
+        run: yarn lint
 
       - name: Typescript check
         id: typecheck
