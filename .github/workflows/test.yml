@@ -47,16 +47,50 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # We allow the following to fail, so we can run all of the checks without having to fix one at a time
+      - name: Lint
+        id: lint
+        continue-on-error: true
+        run: yarn eslint frontend bifrost electron .github/scripts
+
       - name: Typescript check
         id: typecheck
         continue-on-error: true
         run: yarn workspaces foreach -A -p run typecheck
+
+      - name: Unit test
+        continue-on-error: true
+        id: unit-test
+        run: yarn vitest run
+
+      - name: Upload unit test results
+        if: ${{ steps.unit-test.outcome == 'success' }}
+        continue-on-error: true
+        uses: dorny/test-reporter@v2
+        with:
+          name: unit-test-results
+          path: ./.test/all-results.xml
+          reporter: jest-junit
 
       - name: Check if any of the previous steps failed
         shell: bash
         if: ${{ always() }}
         run: |
           has_failed=false
+
+          if [[ "${{ steps.lint.outcome }}" != "success" ]]; then
+            echo -e "\033[0;31m✖ lint: failed\033[0m"
+            has_failed=true
+          else
+            echo -e "\033[0;32m✔ lint: success\033[0m"
+          fi
+
+          if [[ "${{ steps.unit-test.outcome }}" != "success" ]]; then
+            echo -e "\033[0;31m✖ test: failed\033[0m"
+            has_failed=true
+          else
+            echo -e "\033[0;32m✔ test: success\033[0m"
+          fi
 
           if [[ "${{ steps.typecheck.outcome }}" != "success" ]]; then
             echo -e "\033[0;31m✖ typescript: failed\033[0m"

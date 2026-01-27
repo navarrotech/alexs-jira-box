@@ -1,7 +1,22 @@
 // Copyright © 2026 Jalapeno Labs
 
-import type { AgileModels } from 'jira.js'
 import type { JiraIssue, SortedIssue } from './types.js'
+
+type IssueLike = {
+  id?: string
+  key?: string
+  fields?: {
+    assignee?: {
+      displayName?: string | null
+    } | null
+    priority?: {
+      name?: string | null
+    } | null
+    status?: {
+      name?: string | null
+    } | null
+  }
+}
 
 const PRIORITY_NAME_ORDER = [
   'highest',
@@ -29,7 +44,7 @@ function normalizeValue(value?: string | null): string {
   return value.trim().toLowerCase()
 }
 
-export function normalizeIssues(issues: AgileModels.Issue[]): JiraIssue[] {
+export function normalizeIssues(issues: IssueLike[]): JiraIssue[] {
   const normalizedIssues: JiraIssue[] = []
 
   for (const issue of issues) {

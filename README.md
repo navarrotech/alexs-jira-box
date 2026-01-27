@@ -57,6 +57,12 @@ Typecheck:
 yarn typecheck
 ```
 
+Run unit tests:
+
+```bash
+yarn test
+```
+
 ## Sorting rules
 
 Ordering is grouped by assignee (alphabetical), then by status bucket, then by priority:
