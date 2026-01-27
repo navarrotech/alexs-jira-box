@@ -1,4 +1,24 @@
 {
   "name": "alexs-jira-box",
-  "packageManager": "yarn@4.6.0"
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.12.0",
+  "engines": {
+    "node": ">=23.11.0"
+  },
+  "scripts": {
+    "sort": "tsx src/sort-sprint.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "jira.js": "^5.3.0",
+    "yargs": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.10",
+    "@types/yargs": "^17.0.35",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
 }
