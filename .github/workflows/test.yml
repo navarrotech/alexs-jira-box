@@ -44,7 +44,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cache-
 
-      # This gets proxied using the Mooreslab root package.json, to the Microsoft package.json
       - name: Install dependencies
         run: yarn install --immutable
 
